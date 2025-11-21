@@ -1,0 +1,25 @@
+[sources.ecom_kafka]
+type = "kafka"
+bootstrap_servers = "kafka:9092"
+group_id = "vector-ecom"
+topics = ["ecommerce-events"]
+
+[transforms.to_raw]
+type = "remap"
+inputs = ["ecom_kafka"]
+source = '''
+.ts = to_timestamp!(.timestamp)
+.raw = encode_json!(.)
+'''
+
+[sinks.clickhouse_raw]
+type = "clickhouse"
+inputs = ["to_raw"]
+endpoint = "http://clickhouse:8123"
+database = "default"
+table = "events_raw"
+auth.strategy = "basic"
+auth.user = "default"
+auth.password = ""
+encoding.codec = "json"
+compression = "none"
